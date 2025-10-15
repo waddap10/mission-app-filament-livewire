@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 
@@ -31,23 +30,24 @@ class UserForm
                 Select::make('roles')
                     ->relationship('roles', 'name')
                     ->required()
-                    ->reactive()
+                    ->live()
                     ->afterStateUpdated(function ($set, $state) {
-                        if (! in_array('leader', $state ?? [])) {
+                        if ($state != 2) { // Assuming 'leader' role ID is 2
                             $set('venue_id', null);
                         }
-                        if (! in_array('worker', $state ?? [])) {
+                        if ($state != 3) { // Assuming 'worker' role ID is 3
                             $set('department_id', null);
                         }
                     }),
                 Select::make('venue_id')
                     ->relationship('venue', 'name')
-                    ->visible(fn (Get $get) => in_array('leader', $get('roles') ?? []))
-                    ->required(fn (Get $get) => in_array('leader', $get('roles') ?? [])),
+                    ->visible(fn ($get) => $get('roles') == 2) // leader role ID
+                    ->required(fn ($get) => $get('roles') == 2),
+
                 Select::make('department_id')
                     ->relationship('department', 'name')
-                    ->visible(fn (Get $get) => in_array('worker', $get('roles') ?? []))
-                    ->required(fn (Get $get) => in_array('worker', $get('roles') ?? [])),
+                    ->visible(fn ($get) => $get('roles') == 3) // worker role ID
+                    ->required(fn ($get) => $get('roles') == 3),
             ]);
     }
 }

@@ -52,9 +52,6 @@ class UsersTable
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('venue_id')
-                    ->numeric()
-                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('role')
