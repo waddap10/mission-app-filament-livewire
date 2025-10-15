@@ -47,4 +47,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Mission::class, 'worker_id');
     }
+
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return 'users.'.$this->id;
+    }
 }
