@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Mission;
+use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
@@ -21,12 +22,12 @@ class MissionCreatedNotification extends Notification implements ShouldQueue
 
     public function toDatabase(object $notifiable): array
     {
-        return [
-            'mission_id' => $this->mission->id,
-            'title' => 'New Mission Assigned',
-            'message' => "You have a new mission at {$this->mission->venue->name}",
-            'scheduled_at' => $this->mission->scheduled_at,
-        ];
+        return FilamentNotification::make()
+            ->title('New Mission Assigned')
+            ->body("You have a new mission at {$this->mission->venue->name}")
+            ->icon('heroicon-o-clipboard-document-list')
+            ->iconColor('success')
+            ->getDatabaseMessage();
     }
 
     public function toBroadcast(object $notifiable): BroadcastMessage
@@ -35,7 +36,6 @@ class MissionCreatedNotification extends Notification implements ShouldQueue
             'mission_id' => $this->mission->id,
             'title' => 'New Mission Assigned',
             'message' => "You have a new mission at {$this->mission->venue->name}",
-            'scheduled_at' => $this->mission->scheduled_at,
         ]);
     }
 }

@@ -17,6 +17,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AppPanelProvider extends PanelProvider
@@ -56,6 +57,39 @@ class AppPanelProvider extends PanelProvider
                 'role:leader|worker',
             ])
             ->authGuard('web')
-            ->darkMode(false);
+            ->darkMode(false)
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('5s')
+            ->renderHook(
+                'panels::head.end',
+                fn (): string => Blade::render('@auth <meta name="user-id" content="{{ auth()->id() }}"> @endauth'),
+            )
+            ->renderHook(
+                'panels::scripts.before',
+                fn (): string => Blade::render('@vite(["resources/js/app.js"])'),
+            )
+            ->renderHook(
+                'panels::body.end',
+                fn (): string => view('filament.notification-listener')->render(),
+            )
+            ->renderHook(
+                'panels::styles.after',
+                fn (): string => '<style>
+        /* Move notification bell to the left */
+        [x-cloak] + div > div > div > button[type="button"]:has(svg) {
+            margin-right: 1rem;
+        }
+        
+        /* Or target the notification trigger specifically */
+        .fi-topbar-item:has([aria-label*="notifications"]) {
+            margin-right: 1rem;
+        }
+        
+        /* More specific - target the notification button */
+        button[x-data*="notificationsDropdown"] {
+            margin-right: 1.5rem !important;
+        }
+    </style>',
+            );
     }
 }
